@@ -82,9 +82,10 @@
     body.focus-study .flip-face { min-height: clamp(300px, 43vh, 470px); }
     body.focus-study .note-canvas { height: clamp(220px, 30vh, 360px); }
     .toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 20px; }
-    .tabs { display: grid; grid-template-columns: repeat(5, auto); gap: 4px; padding: 4px; border-radius: 12px; background: #f0f3ed; }
+    .tabs { display: grid; grid-template-columns: repeat(6, auto); gap: 4px; padding: 4px; border-radius: 12px; background: #f0f3ed; }
     .tab { border: 0; border-radius: 9px; padding: 8px 12px; color: var(--muted); background: transparent; font-size: 13px; font-weight: 750; }
     .tab[aria-selected="true"] { color: var(--ink); background: white; box-shadow: 0 2px 6px #203b2e12; }
+    .tab-count { display: inline-grid; min-width: 18px; height: 18px; place-items: center; margin-left: 3px; border-radius: 999px; padding: 0 5px; color: var(--green-dark); background: var(--mint); font-size: 10px; }
     .filters { display: flex; align-items: center; gap: 8px; }
     .select, .search { height: 38px; border: 1px solid var(--line); border-radius: 10px; padding: 0 11px; color: var(--ink); background: white; }
     .search { width: 170px; }
@@ -129,6 +130,10 @@
     .word-list { max-height: 480px; overflow: auto; border: 1px solid var(--line); border-radius: 14px; }
     .list-row { display: grid; grid-template-columns: minmax(130px, .9fr) minmax(180px, 1.6fr) 44px 85px; align-items: center; gap: 12px; min-height: 62px; padding: 9px 13px; border-bottom: 1px solid #eff1eb; }
     .list-row:last-child { border-bottom: 0; }
+    .wrong-row { grid-template-columns: minmax(130px, .8fr) minmax(180px, 1.6fr) 70px auto; }
+    .wrong-actions { display: flex; justify-content: end; gap: 6px; }
+    .wrong-actions .button { min-height: 36px; padding: 6px 10px; font-size: 12px; }
+    .wrong-count-badge { width: auto; min-width: 55px; padding: 0 8px; color: #814f3b; background: #fbefe6; }
     .list-term { font-weight: 780; overflow-wrap: anywhere; }
     .list-phonetic, .list-part { display: block; color: var(--muted); font-size: 11px; }
     .list-definition { color: #4b5e53; font-size: 13px; overflow-wrap: anywhere; }
@@ -224,9 +229,12 @@
       .search { width: 100%; }
       .flip-face { min-height: 230px; padding: 22px 14px; }
       .list-row { grid-template-columns: minmax(0, 1fr) auto; gap: 3px 8px; padding: 10px; }
+      .wrong-row { grid-template-columns: minmax(0, 1fr) auto; gap: 3px 8px; }
       .list-definition { grid-column: 1; }
       .list-row .list-level { display: none; }
       .list-actions { grid-column: 2; grid-row: 1 / span 2; }
+      .wrong-row .list-level { display: none; }
+      .wrong-actions { grid-column: 2; grid-row: 1 / span 2; }
       .choices { grid-template-columns: 1fr; }
       .custom-form { grid-template-columns: 1fr; }
       .note-heading { align-items: flex-start; flex-direction: column; }
@@ -242,7 +250,7 @@
     <header>
       <div class="brand">
         <div class="brand-mark" aria-hidden="true"><i class="bi bi-flower1"></i></div>
-        <div><div class="brand-name">word garden</div><div class="brand-caption">Vườn từ vựng của bạn</div></div>
+        <div><div class="brand-name">word garden</div><div class="brand-caption">Vườn từ vựng của Tuyết xinh gái</div></div>
       </div>
       <div class="header-actions">
         <span class="pill" id="streak-pill"><i class="bi bi-fire" aria-hidden="true"></i> 0 ngày liên tiếp</span>
@@ -254,9 +262,9 @@
     <main>
       <section class="hero">
         <div>
-          <p class="eyebrow">Mỗi ngày một chút, giỏi lên lúc nào không hay</p>
-          <h1>Chào bạn, người làm vườn! <i class="bi bi-flower2" aria-hidden="true"></i></h1>
-          <p class="subtitle">Tưới vài từ hôm nay, hái quả ngọt ngày mai.</p>
+          <p class="eyebrow">Mỗi ngày một chút, 10 năm vẫn thế thôi</p>
+          <h1>Chào bạn, lét không vậy <i class="bi bi-flower2" aria-hidden="true"></i></h1>
+          <p class="subtitle">Tưới vài từ hôm nay, hôm sau quên hết dmm.</p>
         </div>
         <div class="goal">
           <div class="goal-top"><span><i class="bi bi-bullseye" aria-hidden="true"></i> Mục tiêu hôm nay</span><span id="goal-count">0 / 10 từ</span></div>
@@ -292,6 +300,7 @@
                 <button class="tab" data-mode="type" role="tab" aria-selected="false"><i class="bi bi-keyboard" aria-hidden="true"></i> Gõ từ</button>
                 <button class="tab" data-mode="list" role="tab" aria-selected="false"><i class="bi bi-list-ul" aria-hidden="true"></i> Danh sách</button>
                 <button class="tab" data-mode="custom" role="tab" aria-selected="false"><i class="bi bi-pencil-square" aria-hidden="true"></i> Từ của tôi</button>
+                <button class="tab" data-mode="wrong" role="tab" aria-selected="false"><i class="bi bi-arrow-repeat" aria-hidden="true"></i> Ôn lại <span class="tab-count" id="wrong-count">0</span></button>
               </div>
               <div class="filters">
                 <select id="level-filter" class="select" aria-label="Lọc cấp độ">
@@ -312,6 +321,7 @@
             <div id="type-view" class="hidden"></div>
             <div id="list-view" class="hidden"></div>
             <div id="custom-view" class="hidden"></div>
+            <div id="wrong-view" class="hidden"></div>
           </div>
         </div>
 
@@ -363,12 +373,13 @@
           return {
             mastered: value.mastered && typeof value.mastered === "object" ? value.mastered : {},
             daily: value.daily && typeof value.daily === "object" ? value.daily : {},
+            wrong: value.wrong && typeof value.wrong === "object" && !Array.isArray(value.wrong) ? value.wrong : {},
             streak: Number.isFinite(value.streak) ? value.streak : 0,
             lastDay: typeof value.lastDay === "string" ? value.lastDay : ""
           };
         } catch (error) {
           showToast("Không đọc được tiến độ đã lưu. Bạn vẫn có thể học, nhưng hãy kiểm tra cài đặt lưu trữ của trình duyệt.");
-          return { mastered: {}, daily: {}, streak: 0, lastDay: "" };
+          return { mastered: {}, daily: {}, wrong: {}, streak: 0, lastDay: "" };
         }
       }
 
@@ -586,6 +597,27 @@
         saveProgress();
       }
 
+      function recordWrong(word) {
+        const previous = progress.wrong[word.id];
+        const count = previous && typeof previous === "object" ? Number(previous.count) : Number(previous);
+        progress.wrong[word.id] = {
+          count: (Number.isFinite(count) ? count : 0) + 1,
+          lastWrong: Date.now()
+        };
+      }
+
+      function clearWrong(word) {
+        delete progress.wrong[word.id];
+      }
+
+      function getWrongWords() {
+        return Object.entries(progress.wrong).map(([id, value]) => ({
+          word: state.words.find((item) => item.id === id),
+          count: value && typeof value === "object" ? Number(value.count) || 1 : Number(value) || 1,
+          lastWrong: value && typeof value === "object" ? Number(value.lastWrong) || 0 : 0
+        })).filter((item) => item.word).sort((a, b) => b.lastWrong - a.lastWrong);
+      }
+
       function speakText(text) {
         if (!("speechSynthesis" in window) || typeof SpeechSynthesisUtterance === "undefined") {
           showToast("Trình duyệt này chưa hỗ trợ phát âm. Hãy thử mở trang bằng Chrome hoặc Edge.");
@@ -607,6 +639,7 @@
 
       function renderStats() {
         const masteredCount = Object.keys(progress.mastered).filter((id) => progress.mastered[id]).length;
+        $("#wrong-count").textContent = Object.keys(progress.wrong).length.toLocaleString("vi-VN");
         $("#stat-mastered").textContent = masteredCount.toLocaleString("vi-VN");
         $("#stat-total").textContent = state.words.length ? state.words.length.toLocaleString("vi-VN") : "—";
         const completion = state.words.length ? masteredCount / state.words.length * 100 : 0;
@@ -688,6 +721,11 @@
       }
 
       function updateQueue() {
+        if (state.mode === "wrong") {
+          $("#queue-count").textContent = `${getWrongWords().length.toLocaleString("vi-VN")} từ cần ôn lại`;
+          $("#session-fill").style.width = "0%";
+          return;
+        }
         const words = currentWords();
         const mastered = words.filter((word) => progress.mastered[word.id]).length;
         $("#queue-count").textContent = `${words.length.toLocaleString("vi-VN")} từ · ${mastered.toLocaleString("vi-VN")} đã thuộc`;
@@ -941,20 +979,40 @@
             </div>`).join("") : `<div class="empty"><div class="empty-plant"><i class="bi bi-journal-plus" aria-hidden="true"></i></div><h2>Chưa có từ tự thêm</h2><p>Nhập một từ và nghĩa ở phía trên để bắt đầu nhé.</p></div>`}</div>`;
       }
 
+      function renderWrongWords() {
+        const target = $("#wrong-view");
+        const wrongWords = getWrongWords();
+        target.innerHTML = `
+            <div class="side-heading"><h2><i class="bi bi-arrow-repeat" aria-hidden="true"></i> Từ cần ôn lại</h2><span>${wrongWords.length.toLocaleString("vi-VN")} từ</span></div>
+            <p class="custom-summary">Các từ trả lời sai trong phần gõ từ, trắc nghiệm hoặc đánh dấu “Chưa nhớ” sẽ được lưu ở đây. Trả lời đúng hoặc đánh dấu “Đã thuộc” để xóa khỏi danh sách.</p>
+            <div class="word-list">${wrongWords.length ? wrongWords.map(({ word, count }) => `
+              <div class="list-row wrong-row">
+                <div><span class="list-term">${escapeHtml(word.term)}</span><span class="list-phonetic">${word.phonetic ? `/${escapeHtml(word.phonetic)}/` : ""}</span><span class="list-part">${escapeHtml(word.part)}</span></div>
+                <div class="list-definition">${escapeHtml(word.definition)}${word.examples && word.examples.length ? `<span class="list-examples">${word.examples.map((example) => `<span class="list-example">${escapeHtml(example)}</span>`).join("")}</span>` : ""}</div>
+                <span class="level-badge wrong-count-badge">${count} lần sai</span>
+                <div class="wrong-actions">
+                  <button class="button button-primary" type="button" data-review-wrong="${escapeAttr(word.id)}"><i class="bi bi-play-fill" aria-hidden="true"></i> Ôn lại</button>
+                  <button class="icon-button delete-word" type="button" data-clear-wrong="${escapeAttr(word.id)}" aria-label="Xóa ${escapeAttr(word.term)} khỏi danh sách ôn lại"><i class="bi bi-trash3" aria-hidden="true"></i></button>
+                </div>
+              </div>`).join("") : `<div class="empty"><div class="empty-plant"><i class="bi bi-check2-circle" aria-hidden="true"></i></div><h2>Chưa có từ sai</h2><p>Các từ trả lời sai sẽ tự xuất hiện ở đây để bạn ôn lại.</p></div>`}</div>`;
+      }
+
       function renderStudy() {
         updateQueue();
         document.body.classList.toggle("cards-layout", state.mode === "cards");
-        $("#session-label").textContent = state.mode === "cards" ? "Từ tiếp theo trong khu vườn" : state.mode === "quiz" ? "Thử nhớ nghĩa từ tiếng Việt" : state.mode === "type" ? "Luyện chủ động gọi từ" : state.mode === "list" ? "Duyệt từ theo danh sách" : "Tự thêm và quản lý từ";
+        $("#session-label").textContent = state.mode === "cards" ? "Từ tiếp theo trong khu vườn" : state.mode === "quiz" ? "Thử nhớ nghĩa từ tiếng Việt" : state.mode === "type" ? "Luyện chủ động gọi từ" : state.mode === "list" ? "Duyệt từ theo danh sách" : state.mode === "custom" ? "Tự thêm và quản lý từ" : "Danh sách từ cần ôn lại";
         $("#card-view").classList.toggle("hidden", state.mode !== "cards");
         $("#quiz-view").classList.toggle("hidden", state.mode !== "quiz");
         $("#type-view").classList.toggle("hidden", state.mode !== "type");
         $("#list-view").classList.toggle("hidden", state.mode !== "list");
         $("#custom-view").classList.toggle("hidden", state.mode !== "custom");
+        $("#wrong-view").classList.toggle("hidden", state.mode !== "wrong");
         if (state.mode === "cards") renderCard();
         if (state.mode === "quiz") renderQuiz();
         if (state.mode === "type") renderType();
         if (state.mode === "list") renderList();
         if (state.mode === "custom") renderCustomWords();
+        if (state.mode === "wrong") renderWrongWords();
       }
 
       function renderAll() { renderStats(); renderLevels(); chooseNext(); }
@@ -1042,11 +1100,13 @@
         if (action === "reveal") { state.revealed = !state.revealed; renderCard(); }
         if (action === "know") {
           progress.mastered[state.current.id] = true;
+          clearWrong(state.current);
           recordReview(state.current);
           chooseNext(state.current.id);
         }
         if (action === "again") {
           delete progress.mastered[state.current.id];
+          recordWrong(state.current);
           recordReview(state.current);
           chooseNext(state.current.id);
         }
@@ -1076,10 +1136,12 @@
           state.quizWrongId = "";
           state.quizFeedback = "";
           progress.mastered[state.current.id] = true;
+          clearWrong(state.current);
           recordReview(state.current);
           renderStudy();
         } else {
           delete progress.mastered[state.current.id];
+          recordWrong(state.current);
           recordReview(state.current);
           moveWrongChoice(answer.dataset.answer);
         }
@@ -1097,8 +1159,13 @@
         const answer = $("#answer-input").value.trim().toLocaleLowerCase();
         state.answerCorrect = answer === state.current.term.trim().toLocaleLowerCase();
         state.answered = true;
-        if (state.answerCorrect) progress.mastered[state.current.id] = true;
-        else delete progress.mastered[state.current.id];
+        if (state.answerCorrect) {
+          progress.mastered[state.current.id] = true;
+          clearWrong(state.current);
+        } else {
+          delete progress.mastered[state.current.id];
+          recordWrong(state.current);
+        }
         recordReview(state.current);
         renderStudy();
         $("#answer-input").focus();
@@ -1142,6 +1209,7 @@
         state.history = state.history.filter((word) => word.id !== id);
         state.forward = state.forward.filter((word) => word.id !== id);
         delete progress.mastered[id];
+        delete progress.wrong[id];
         const customWordsSaved = saveCustomWords();
         const progressSaved = saveProgress();
         renderLevels();
@@ -1163,6 +1231,7 @@
             saveProgress();
           } else {
             progress.mastered[word.id] = true;
+            clearWrong(word);
             recordReview(word);
           }
           renderStudy();
@@ -1174,9 +1243,34 @@
         if (page) renderList();
       });
 
+      $("#wrong-view").addEventListener("click", (event) => {
+        const review = event.target.closest("[data-review-wrong]");
+        if (review) {
+          const word = state.words.find((item) => item.id === review.dataset.reviewWrong);
+          if (!word) return;
+          state.current = word;
+          state.history = [];
+          state.forward = [];
+          state.mode = "cards";
+          state.revealed = false;
+          state.answered = false;
+          state.expanded = false;
+          document.body.classList.remove("focus-study");
+          document.querySelectorAll(".tab").forEach((tab) => tab.setAttribute("aria-selected", String(tab.dataset.mode === state.mode)));
+          renderStudy();
+          return;
+        }
+        const clear = event.target.closest("[data-clear-wrong]");
+        if (clear) {
+          delete progress.wrong[clear.dataset.clearWrong];
+          saveProgress();
+          renderStudy();
+        }
+      });
+
       $("#reset-progress").addEventListener("click", () => {
-        if (!confirm("Xóa toàn bộ số từ đã thuộc, mục tiêu ngày và chuỗi ngày học trên thiết bị này?")) return;
-        progress = { mastered: {}, daily: {}, streak: 0, lastDay: "" };
+        if (!confirm("Xóa toàn bộ số từ đã thuộc, danh sách từ sai, mục tiêu ngày và chuỗi ngày học trên thiết bị này?")) return;
+        progress = { mastered: {}, daily: {}, wrong: {}, streak: 0, lastDay: "" };
         saveProgress();
         showToast("Đã xóa tiến độ. Vườn từ của bạn sẵn sàng bắt đầu lại!");
         if (state.words.length) renderAll();
