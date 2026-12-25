@@ -62,9 +62,25 @@
     .stat-number { font-size: 22px; font-weight: 800; line-height: 1.1; letter-spacing: -.04em; }
     .stat-label { margin-top: 4px; color: var(--muted); font-size: 12px; }
     .workspace { display: grid; grid-template-columns: minmax(0, 1fr) 285px; gap: 18px; align-items: start; }
+    body.cards-layout .shell { max-width: 1440px; }
+    body.cards-layout .workspace { grid-template-columns: minmax(0, 1fr); }
+    body.cards-layout .side-card { display: grid; grid-template-columns: 1fr 1fr; gap: 0 18px; }
     .main-card, .side-card { border: 1px solid var(--line); border-radius: 21px; background: var(--paper); box-shadow: var(--shadow); }
     .main-card { min-height: 485px; padding: 22px; }
     .side-card { padding: 20px; }
+    .focus-toolbar { display: flex; justify-content: flex-end; margin-bottom: 10px; }
+    .focus-toggle { min-height: 36px; border: 1px solid var(--line); border-radius: 10px; padding: 6px 11px; color: var(--green-dark); background: white; font-size: 12px; font-weight: 750; }
+    .focus-toggle:hover { border-color: #9dc2a8; background: #f4f9f4; }
+    body.focus-study { background: #f6f7f1; }
+    body.focus-study .shell { display: flex; min-height: 100vh; max-width: 1200px; flex-direction: column; justify-content: center; padding-top: 20px; padding-bottom: 20px; }
+    body.focus-study .shell > header, body.focus-study .hero, body.focus-study .stats, body.focus-study .side-card, body.focus-study footer,
+    body.focus-study .toolbar, body.focus-study .progress-line, body.focus-study .session-meter { display: none !important; }
+    body.focus-study .workspace { display: block; }
+    body.focus-study .main-card { min-height: 0; padding: 0; border: 0; background: transparent; box-shadow: none; }
+    body.focus-study .focus-toolbar { margin-bottom: 12px; }
+    body.focus-study .study-card { min-height: clamp(300px, 43vh, 470px); }
+    body.focus-study .flip-face { min-height: clamp(300px, 43vh, 470px); }
+    body.focus-study .note-canvas { height: clamp(220px, 30vh, 360px); }
     .toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 20px; }
     .tabs { display: grid; grid-template-columns: repeat(5, auto); gap: 4px; padding: 4px; border-radius: 12px; background: #f0f3ed; }
     .tab { border: 0; border-radius: 9px; padding: 8px 12px; color: var(--muted); background: transparent; font-size: 13px; font-weight: 750; }
@@ -117,6 +133,9 @@
     .list-phonetic, .list-part { display: block; color: var(--muted); font-size: 11px; }
     .list-definition { color: #4b5e53; font-size: 13px; overflow-wrap: anywhere; }
     .list-definition .list-part { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+    .list-examples { display: grid; gap: 3px; margin-top: 6px; color: #74837c; font-size: 11px; }
+    .list-example::before { margin-right: 5px; color: #9aa79d; content: "•"; }
+    .confusing-tag { display: inline-flex; margin-top: 5px; border-radius: 999px; padding: 2px 7px; color: #805a24; background: #fff3da; font-size: 10px; font-weight: 750; }
     .list-actions { display: flex; justify-content: end; gap: 6px; }
     .icon-button { display: inline-grid; place-items: center; width: 35px; height: 35px; border: 1px solid var(--line); border-radius: 10px; color: var(--green); background: white; }
     .icon-button:hover { border-color: #9dc2a8; background: #f4f9f4; }
@@ -148,6 +167,8 @@
     .quiz-prompt h2 { margin: 0; font-size: clamp(24px, 4vw, 34px); letter-spacing: -.045em; }
     .choices { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; max-width: 680px; margin: 0 auto; }
     .choice { min-height: 52px; border: 1px solid var(--line); border-radius: 12px; padding: 11px 14px; color: var(--ink); background: white; text-align: left; }
+    .choice-term { display: block; font-weight: 750; }
+    .choice-definition { display: block; margin-top: 3px; color: var(--muted); font-size: 12px; }
     .choice { transition: transform .42s cubic-bezier(.2,.8,.2,1), border-color .2s, background .2s; }
     .choice:hover:not(:disabled) { border-color: #9dc2a8; background: #f8fbf6; }
     .choice.correct { border-color: #76b18b; color: #20533f; background: #edf7ef; }
@@ -192,6 +213,10 @@
       .stat-number { font-size: 19px; }
       .stat-label { font-size: 10px; }
       .main-card { padding: 14px; }
+      body.focus-study .shell { padding: 12px; }
+      body.focus-study .main-card { padding: 0; }
+      body.focus-study .study-card, body.focus-study .flip-face { min-height: 280px; }
+      body.focus-study .note-canvas { height: 28vh; min-height: 180px; }
       .toolbar { align-items: stretch; flex-direction: column; }
       .tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .tab { padding: 8px 4px; font-size: 11px; }
@@ -272,6 +297,7 @@
                 <select id="level-filter" class="select" aria-label="Lọc cấp độ">
                   <option value="all">Tất cả cấp độ</option>
                   <option value="custom">Từ của tôi</option>
+                  <option value="confusing">Từ dễ nhầm</option>
                   <option value="A1">A1</option><option value="A2">A2</option>
                   <option value="B1">B1</option><option value="B2">B2</option>
                   <option value="C1">C1</option><option value="C2">C2</option>
@@ -325,7 +351,7 @@
       const LEVEL_NAMES = ["Cơ bản", "Sơ cấp", "Trung cấp", "Trên trung cấp", "Nâng cao", "Thành thạo"];
       const LIST_PAGE_SIZE = 30;
       const $ = (selector) => document.querySelector(selector);
-      const state = { words: [], mode: "cards", current: null, revealed: false, answered: false, hintCount: 0, noteTool: "draw", translatingExample: "", quizWrongId: "", quizFeedback: "", shuffling: false, history: [], forward: [], listPage: 0, files: [], toastTimer: null };
+      const state = { words: [], mode: "cards", current: null, revealed: false, answered: false, hintCount: 0, noteTool: "draw", expanded: false, translatingExample: "", quizWrongId: "", quizFeedback: "", shuffling: false, history: [], forward: [], listPage: 0, files: [], toastTimer: null };
       let progress = loadProgress();
       let customWords = loadCustomWords();
       let noteImage = loadNoteImage();
@@ -507,6 +533,7 @@
                 definition: (row.Definition || "").trim(),
                 part: (row["Part of speech"] || "").trim(),
                 pattern: (row.Pattern || "").trim(),
+                confusing: isConfusingPattern(row.Pattern || ""),
                 examples: (row.Examples || "").split("|").map((item) => item.trim()).filter(Boolean),
                 phonetic: (row.Phonetic || "").trim(),
                 level,
@@ -594,8 +621,12 @@
       function currentWords() {
         const level = $("#level-filter").value;
         const query = $("#search-input").value.trim().toLocaleLowerCase();
-        return state.words.filter((word) => (level === "all" || (level === "custom" ? word.custom : !word.custom && word.level === level)) &&
+        return state.words.filter((word) => (level === "all" || (level === "custom" ? word.custom : level === "confusing" ? word.confusing : !word.custom && word.level === level)) &&
           (!query || `${word.term} ${word.definition} ${word.part}`.toLocaleLowerCase().includes(query)));
+      }
+
+      function isConfusingPattern(pattern) {
+        return /(?:đừng nhầm|dễ nhầm|dễ lẫn|nhầm với|khác với|khác nhau|phân biệt)/i.test(pattern);
       }
 
       function renderLevels() {
@@ -688,6 +719,7 @@
             ${word.examples.length ? `<div class="detail-block"><strong>Ví dụ<span class="translation-note">Bản dịch dùng dịch vụ trực tuyến MyMemory khi bạn bấm nút.</span></strong>${examples}</div>` : ""}
           </div>`;
         target.innerHTML = `
+          <div class="focus-toolbar"><button class="focus-toggle" type="button" data-toggle-focus aria-pressed="${state.expanded}"><i class="bi ${state.expanded ? "bi-fullscreen-exit" : "bi-arrows-fullscreen"}" aria-hidden="true"></i> ${state.expanded ? "Thu nhỏ" : "Mở rộng"}</button></div>
           <div class="study-card" data-card-flip tabindex="0" role="group" aria-label="Thẻ ${escapeAttr(word.term)}. Nhấn Enter, phím cách hoặc bấm vào thẻ để lật.">
             <div class="flip-card-inner ${state.revealed ? "is-flipped" : ""}">
               <div class="flip-face flip-front">
@@ -830,9 +862,12 @@
           <div class="quiz-prompt"><p>Chọn từ tiếng Anh khớp với nghĩa này</p><h2>${escapeHtml(word.definition)}</h2>${word.part ? `<div class="word-meta">${escapeHtml(word.part)}</div>` : ""}</div>
           <div class="choices">${state.quizOptions.map((option) => {
             const status = state.answered && option.id === word.id ? " correct" : option.id === state.quizWrongId ? " incorrect" : "";
-            return `<button class="choice${status}" data-answer="${escapeAttr(option.id)}" ${state.answered || state.shuffling ? "disabled" : ""}>${escapeHtml(option.term)}</button>`;
+            return `<button class="choice${status}" data-answer="${escapeAttr(option.id)}" ${state.answered || state.shuffling ? "disabled" : ""}>
+              <span class="choice-term">${escapeHtml(option.term)}</span>
+              ${state.answered ? `<span class="choice-definition">${escapeHtml(option.definition)}</span>` : ""}
+            </button>`;
           }).join("")}</div>
-          <p class="feedback ${state.answered ? "good" : state.quizWrongId ? "bad" : ""}" id="quiz-feedback">${state.answered ? `Chính xác! Đáp án là “${escapeHtml(word.term)}”.` : escapeHtml(state.quizFeedback)}</p>
+          <p class="feedback ${state.answered ? "good" : state.quizWrongId ? "bad" : ""}" id="quiz-feedback">${state.answered ? `Chính xác! Nghĩa tiếng Việt của các lựa chọn đã được hiện bên dưới.` : escapeHtml(state.quizFeedback)}</p>
           ${state.answered ? `<div class="actions"><button class="button button-primary" data-action="next">Từ tiếp theo <i class="bi bi-arrow-right" aria-hidden="true"></i></button></div>` : ""}`;
       }
 
@@ -847,13 +882,13 @@
         const hint = letters.map((character, index) => /\S/.test(character) ? (revealedLetters.has(index) ? character : "_") : character).join(" ");
         target.innerHTML = `
           <div class="quiz-prompt"><p>Gõ từ tiếng Anh có nghĩa là</p><h2>${escapeHtml(word.definition)}</h2>${word.part ? `<div class="word-meta">${escapeHtml(word.part)}</div>` : ""}</div>
+          <p class="feedback ${state.answered ? (state.answerCorrect ? "good" : "bad") : ""}">${state.answered ? (state.answerCorrect ? "Giỏi lắm, chính xác!" : `Chưa đúng — đáp án là “${escapeHtml(word.term)}”.`) : " "}</p>
           <form class="answer-form" id="answer-form">
-            <input id="answer-input" class="answer-input" type="text" autocomplete="off" placeholder="Gõ từ bạn nhớ..." aria-label="Câu trả lời" ${state.answered ? "disabled" : ""}>
-            <button class="button button-primary" type="submit" ${state.answered ? "disabled" : ""}>Kiểm tra</button>
+            <input id="answer-input" class="answer-input" type="text" autocomplete="off" placeholder="${state.answered ? "Nhấn Enter lần nữa để sang từ tiếp theo..." : "Gõ từ bạn nhớ..."}" aria-label="Câu trả lời" ${state.answered ? "readonly" : ""}>
+            <button class="button button-primary" type="submit">${state.answered ? "Từ tiếp theo" : "Kiểm tra"}</button>
           </form>
           ${!state.answered ? `<div class="actions"><button class="button button-soft hint-button" type="button" data-action="hint" ${state.hintCount >= hintOrder.length ? "disabled" : ""}><i class="bi bi-lightbulb" aria-hidden="true"></i> Gợi ý chữ (${state.hintCount}/${hintOrder.length})</button></div>${state.hintCount ? `<p class="hint-letters" aria-live="polite">${escapeHtml(hint)}</p>` : ""}` : ""}
-          <p class="feedback ${state.answered ? (state.answerCorrect ? "good" : "bad") : ""}">${state.answered ? (state.answerCorrect ? "Giỏi lắm, chính xác!" : `Chưa đúng — đáp án là “${escapeHtml(word.term)}”.`) : " "} </p>
-          ${state.answered ? `<div class="actions"><button class="button button-primary" data-action="next">Từ tiếp theo <i class="bi bi-arrow-right" aria-hidden="true"></i></button></div>` : ""}`;
+          ${state.answered ? `<p class="hint">Nhấn Enter lần nữa để chuyển sang từ tiếp theo.</p>` : ""}`;
       }
 
       function renderList() {
@@ -868,7 +903,12 @@
           <div class="word-list">${pageWords.length ? pageWords.map((word) => `
             <div class="list-row">
               <div><span class="list-term">${escapeHtml(word.term)}</span><span class="list-phonetic">${word.phonetic ? `/${escapeHtml(word.phonetic)}/` : ""}</span><span class="list-part">${escapeHtml(word.part)}</span></div>
-              <div class="list-definition">${escapeHtml(word.definition)}${word.pattern ? `<span class="list-part">${escapeHtml(word.pattern)}</span>` : ""}</div>
+              <div class="list-definition">
+                ${escapeHtml(word.definition)}
+                ${word.pattern ? `<span class="list-part">${escapeHtml(word.pattern)}</span>` : ""}
+                ${word.confusing ? `<span class="confusing-tag">Dễ nhầm</span>` : ""}
+                ${word.examples && word.examples.length ? `<span class="list-examples">${word.examples.map((example) => `<span class="list-example">${escapeHtml(example)}</span>`).join("")}</span>` : ""}
+              </div>
               <span class="level-badge list-level">${word.custom ? "Tôi" : word.level}</span>
               <div class="list-actions">
                 <button class="icon-button" type="button" data-speak="${escapeAttr(word.term)}" aria-label="Nghe phát âm ${escapeAttr(word.term)}"><i class="bi bi-volume-up-fill" aria-hidden="true"></i></button>
@@ -903,6 +943,7 @@
 
       function renderStudy() {
         updateQueue();
+        document.body.classList.toggle("cards-layout", state.mode === "cards");
         $("#session-label").textContent = state.mode === "cards" ? "Từ tiếp theo trong khu vườn" : state.mode === "quiz" ? "Thử nhớ nghĩa từ tiếng Việt" : state.mode === "type" ? "Luyện chủ động gọi từ" : state.mode === "list" ? "Duyệt từ theo danh sách" : "Tự thêm và quản lý từ";
         $("#card-view").classList.toggle("hidden", state.mode !== "cards");
         $("#quiz-view").classList.toggle("hidden", state.mode !== "quiz");
@@ -972,6 +1013,12 @@
         const action = event.target.closest("[data-action]")?.dataset.action;
         const speaker = event.target.closest("[data-speak]");
         const translationButton = event.target.closest("[data-translate-example]");
+        if (event.target.closest("[data-toggle-focus]")) {
+          state.expanded = !state.expanded;
+          document.body.classList.toggle("focus-study", state.expanded);
+          renderCard();
+          return;
+        }
         const noteTool = event.target.closest("[data-note-tool]")?.dataset.noteTool;
         if (noteTool) { state.noteTool = noteTool; renderCard(); return; }
         if (event.target.closest("[data-note-clear]")) {
@@ -1011,6 +1058,13 @@
         state.revealed = !state.revealed;
         renderCard();
       });
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape" && state.expanded) {
+          state.expanded = false;
+          document.body.classList.remove("focus-study");
+          if (state.mode === "cards") renderCard();
+        }
+      });
 
       $("#quiz-view").addEventListener("click", (event) => {
         const action = event.target.closest("[data-action]")?.dataset.action;
@@ -1034,7 +1088,12 @@
       $("#type-view").addEventListener("submit", (event) => {
         if (event.target.id !== "answer-form") return;
         event.preventDefault();
-        if (state.answered || !state.current) return;
+        if (!state.current) return;
+        if (state.answered) {
+          goNext();
+          $("#answer-input").focus();
+          return;
+        }
         const answer = $("#answer-input").value.trim().toLocaleLowerCase();
         state.answerCorrect = answer === state.current.term.trim().toLocaleLowerCase();
         state.answered = true;
@@ -1042,6 +1101,7 @@
         else delete progress.mastered[state.current.id];
         recordReview(state.current);
         renderStudy();
+        $("#answer-input").focus();
       });
       $("#type-view").addEventListener("click", (event) => {
         const action = event.target.closest("[data-action]")?.dataset.action;
@@ -1062,7 +1122,7 @@
         const word = {
           id: `custom::${Date.now()}::${Math.random().toString(36).slice(2)}`,
           term, definition, part: "", pattern: "", examples: [], phonetic: "",
-          level: "", topic: "Từ của tôi", custom: true
+          level: "", topic: "Từ của tôi", custom: true, confusing: false
         };
         customWords.push(word);
         state.words = withCustomWords(state.words);
@@ -1140,6 +1200,7 @@
               definition: (row.Definition || "").trim(),
               part: (row["Part of speech"] || "").trim(),
               pattern: (row.Pattern || "").trim(),
+              confusing: isConfusingPattern(row.Pattern || ""),
               examples: (row.Examples || "").split("|").map((item) => item.trim()).filter(Boolean),
               phonetic: (row.Phonetic || "").trim(), level, topic: (row.Topic || "").trim()
             });
